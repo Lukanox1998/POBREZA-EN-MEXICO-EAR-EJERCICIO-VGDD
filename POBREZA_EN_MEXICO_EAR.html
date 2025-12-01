@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Actividad 8 - Medición de Pobreza en México - Emmanuel Aguillón Rincón</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+  <style>
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 18px;
+    background:#f5f5f7;
+    color:#222;
+  }
+
+  header {
+    text-align:center;
+    margin-bottom: 14px;
+  }
+  header h1 { margin: 6px 0; font-size: 22px; }
+  header p { margin: 0; font-size: 13px; color:#444; }
+
+  /* Tarjetas */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(320px,1fr));
+    gap: 18px;
+    align-items:start;
+  }
+  .card {
+    background: #ffffff;
+    border-radius:12px;
+    padding:16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 18px rgba(0,0,0,0.12);
+  }
+
+  h2 {
+    font-size: 16px;
+    margin: 0 0 12px 0;
+    color:#2a3b8f;
+  }
+
+  /* Tablas */
+  table {
+    width:100%;
+    border-collapse: collapse;
+    font-size:13px;
+    overflow:hidden;
+    border-radius: 8px;
+  }
+
+  table thead th {
+    background: linear-gradient(90deg,#4c6ef5,#5c7cfa);
+    color:white;
+    padding:8px;
+    text-align:left;
+    border-bottom:2px solid #3b5bdb;
+    font-weight:600;
+  }
+
+  table tbody tr:nth-child(even) {
+    background:#f8f9ff;
+  }
+
+  table tbody tr:nth-child(odd) {
+    background:#ffffff;
+  }
+
+  table tbody td {
+    padding:8px;
+    border-bottom:1px solid #e2e2e2;
+  }
+
+  table tbody tr:hover {
+    background:#edf1ff;
+    transition: background .2s ease;
+  }
+
+  .small { 
+    font-size:12px; 
+    color:#666; 
+    margin-top:6px;
+  }
+
+  .explanation { 
+    font-size:13px; 
+    color:#333; 
+    margin-top:8px; 
+  }
+
+  .full { grid-column: 1 / -1; }
+
+  footer { margin-top:18px; font-size:13px; color:#333; }
+
+  @media (max-width: 720px){
+    header h1 { font-size:18px; }
+  }
+</style>
+
+  <script>
+    // Cargar paquetes para charts
+    google.charts.load('current', {packages:['corechart','bar']});
+    google.charts.setOnLoadCallback(drawAll);
+
+    // --- Datos BASE (tablas) --- (Reemplaza si tienes valores más precisos)
+    const tabla_pct_pobreza = [
+      ['Año','% Pobreza'],
+      [2008,44.4],
+      [2010,46.1],
+      [2012,45.5],
+      [2014,46.2],
+      [2016,43.6],
+      [2018,41.9]
+    ];
+
+    const tabla_abs_pobreza = [
+      ['Año','Millones en pobreza'],
+      [2008,49.5],
+      [2010,53.3],
+      [2012,52.8],
+      [2014,53.4],
+      [2016,52.4],
+      [2018,52.4]
+    ];
+
+    const tabla_pobreza_extrema = [
+      ['Año','Pobreza (millones)','Pobreza extrema (millones)'],
+      [2008,49.5,12.3],
+      [2012,52.8,11.0],
+      [2014,53.4,10.2],
+      [2016,52.4,9.8],
+      [2018,52.4,9.3]
+    ];
+
+    const tabla_rural_urbano = [
+      ['Zona','% Pobreza 2018'],
+      ['Rural',55.3],
+      ['Urbana',37.6]
+    ];
+
+    const tabla_genero = [
+      ['Género','2008','2018'],
+      ['Mujeres',44.6,42.4],
+      ['Hombres',44.0,41.4]
+    ];
+
+    // Función que dibuja todas las gráficas
+    function drawAll(){
+      drawLinePct();
+      drawColumnAbs();
+      drawAreaPobrezaExtrema();
+      drawPieRuralUrbano();
+      drawGroupedGenero();
+    }
+
+    // 1) LineChart - Evolución % Pobreza
+    function drawLinePct(){
+      var data = google.visualization.arrayToDataTable(tabla_pct_pobreza);
+      var options = {
+        title: 'Porcentaje de población en pobreza (2008–2018)',
+        curveType: 'function',
+        legend: { position: 'bottom' },
+        height: 320
+      };
+      var chart = new google.visualization.LineChart(document.getElementById('chart_pct'));
+      chart.draw(data, options);
+    }
+
+    // 2) ColumnChart - Absolutos (millones)
+    function drawColumnAbs(){
+      var data = google.visualization.arrayToDataTable(tabla_abs_pobreza);
+      var options = {
+        title: 'Personas en pobreza (millones) 2008–2018',
+        legend: { position: 'none' },
+        height: 320,
+        vAxis: { title: 'Millones' }
+      };
+      var chart = new google.visualization.ColumnChart(document.getElementById('chart_abs'));
+      chart.draw(data, options);
+    }
+
+    // 3) AreaChart - Pobreza vs pobreza extrema
+    function drawAreaPobrezaExtrema(){
+      var data = google.visualization.arrayToDataTable(tabla_pobreza_extrema);
+      var options = {
+        title: 'Pobreza total y pobreza extrema (millones) — selección de años',
+        isStacked: false,
+        height: 320,
+        vAxis: { title: 'Millones' }
+      };
+      var chart = new google.visualization.AreaChart(document.getElementById('chart_area'));
+      chart.draw(data, options);
+    }
+
+    // 4) PieChart - Rural vs Urbana (2018)
+    function drawPieRuralUrbano(){
+      var data = google.visualization.arrayToDataTable(tabla_rural_urbano);
+      var options = {
+        title: 'Distribución rural vs urbana (pobreza) — 2018',
+        pieHole: 0.35,
+        height: 320
+      };
+      var chart = new google.visualization.PieChart(document.getElementById('chart_pie'));
+      chart.draw(data, options);
+    }
+
+    // 5) Grouped ColumnChart - Género 2008 vs 2018
+    function drawGroupedGenero(){
+      var data = google.visualization.arrayToDataTable(tabla_genero);
+      var options = {
+        title: 'Comparación por género: 2008 vs 2018 (%)',
+        height: 320,
+        vAxis: { title: '%' },
+        isStacked: false
+      };
+      var chart = new google.visualization.ColumnChart(document.getElementById('chart_group'));
+      chart.draw(data, options);
+    }
+
+    // Redibujar al cambiar el tamaño (debounce)
+    var resizeTimer;
+    window.addEventListener('resize', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function(){ drawAll(); }, 220);
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <h1>Actividad 8 - Medición de Pobreza en México</h1>
+    <p>Elaborado por: <strong>Emmanuel Aguillón Rincón</strong></p>
+    <p class="small">Fuente principal: CONEVAL (2019) — "10 años de medición de pobreza en México (2008–2018)"</p>
+  </header>
+
+  <!-- TABLAS BASE -->
+  <section class="grid">
+    <div class="card">
+      <h2>Tabla 1 — Evolución: % población en pobreza (2008–2018)</h2>
+      <table>
+        <thead><tr><th>Año</th><th>% Pobreza</th></tr></thead>
+        <tbody>
+          <tr><td>2008</td><td>44.4</td></tr>
+          <tr><td>2010</td><td>46.1</td></tr>
+          <tr><td>2012</td><td>45.5</td></tr>
+          <tr><td>2014</td><td>46.2</td></tr>
+          <tr><td>2016</td><td>43.6</td></tr>
+          <tr><td>2018</td><td>41.9</td></tr>
+        </tbody>
+      </table>
+      <div class="small">Fuente: CONEVAL (2019) — datos extraídos para actividad.</div>
+    </div>
+
+    <div class="card">
+      <h2>Tabla 2 — Personas en pobreza (millones)</h2>
+      <table>
+        <thead><tr><th>Año</th><th>Millones de personas en pobreza</th></tr></thead>
+        <tbody>
+          <tr><td>2008</td><td>49.5</td></tr>
+          <tr><td>2010</td><td>53.3</td></tr>
+          <tr><td>2012</td><td>52.8</td></tr>
+          <tr><td>2014</td><td>53.4</td></tr>
+          <tr><td>2016</td><td>52.4</td></tr>
+          <tr><td>2018</td><td>52.4</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Tabla 3 — Pobreza total y extrema (millones)</h2>
+      <table>
+        <thead><tr><th>Año</th><th>Pobreza (millones)</th><th>Pobreza extrema (millones)</th></tr></thead>
+        <tbody>
+          <tr><td>2008</td><td>49.5</td><td>12.3</td></tr>
+          <tr><td>2012</td><td>52.8</td><td>11.0</td></tr>
+          <tr><td>2014</td><td>53.4</td><td>10.2</td></tr>
+          <tr><td>2016</td><td>52.4</td><td>9.8</td></tr>
+          <tr><td>2018</td><td>52.4</td><td>9.3</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Tabla 4 — Distribución rural vs urbana (2018)</h2>
+      <table>
+        <thead><tr><th>Zona</th><th>% Pobreza (2018)</th></tr></thead>
+        <tbody>
+          <tr><td>Rural</td><td>55.3</td></tr>
+          <tr><td>Urbana</td><td>37.6</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Tabla 5 — Pobreza por género (2008 vs 2018)</h2>
+      <table>
+        <thead><tr><th>Género</th><th>2008 (%)</th><th>2018 (%)</th></tr></thead>
+        <tbody>
+          <tr><td>Mujeres</td><td>44.6</td><td>42.4</td></tr>
+          <tr><td>Hombres</td><td>44.0</td><td>41.4</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- GRÁFICAS -->
+  <section class="grid" style="margin-top:16px;">
+    <div class="card full">
+      <h2>Gráfica 1 — Porcentaje de población en pobreza (Línea)</h2>
+      <div id="chart_pct"></div>
+      <div class="explanation">
+        <strong>Explicación:</strong> La línea muestra la tendencia del porcentaje de población en pobreza entre 2008 y 2018. Es ideal para visualizar la dirección (sube/baja) a lo largo del tiempo y detectar periodos de cambio. <br>
+        <strong>Por qué es adecuada:</strong> los gráficos de línea resaltan cambios continuos y tasas de variación, útiles para series temporales.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Gráfica 2 — Personas en pobreza (Columnas)</h2>
+      <div id="chart_abs"></div>
+      <div class="explanation">
+        <strong>Explicación:</strong> Las columnas muestran los millones de personas en pobreza por año. Permiten comparar magnitudes absolutas entre años. <br>
+        <strong>Por qué es adecuada:</strong> comparar valores absolutos (no relativos) ayuda a evaluar el impacto total (ej. políticas públicas).
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Gráfica 3 — Pobreza vs pobreza extrema (Área)</h2>
+      <div id="chart_area"></div>
+      <div class="explanation">
+        <strong>Explicación:</strong> El área superpuesta permite comparar la serie total frente a la extrema y ver la brecha entre ambas. <br>
+        <strong>Por qué es adecuada:</strong> áreas muestran volumen y facilitan detectar cuánto de la pobreza total corresponde a pobreza extrema.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Gráfica 4 — Rural vs Urbana (Pastel / Dona)</h2>
+      <div id="chart_pie"></div>
+      <div class="explanation">
+        <strong>Explicación:</strong> Muestra la composición (%) de la pobreza en 2018 entre zonas rurales y urbanas. <br>
+        <strong>Por qué es adecuada:</strong> cuando la meta es mostrar proporciones dentro de un total, el gráfico de pastel o dona facilita la lectura de composición.
+      </div>
+    </div>
+
+    <div class="card full">
+      <h2>Gráfica 5 — Comparación por género (Columnas agrupadas)</h2>
+      <div id="chart_group"></div>
+      <div class="explanation">
+        <strong>Explicación:</strong> Compara la pobreza por género en 2008 y 2018, lado a lado, para observar diferencias y evolución. <br>
+        <strong>Por qué es adecuada:</strong> columnas agrupadas facilitan la comparación directa entre categorías (hombres/mujeres) en dos momentos distintos.
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>
